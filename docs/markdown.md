@@ -1,7 +1,7 @@
 # Blog markdown
 
-One file in `posts/` is one post. Filename is the slug,
-frontmatter carries the title and date:
+One markdown file in the posts directory is one post. The filename
+is the slug, and frontmatter carries the title and date:
 
 ```
 ---
@@ -10,23 +10,23 @@ date: 2026-07-15
 ---
 ```
 
-`date:` is raw ISO in the file, rendered as `Jul 08, 2026` on the
-list and the post meta row. The body is everything after the
-second `---`. Don't put an `# h1` in the body - the title from
-frontmatter is the `<h1>`, and a leading `h1` (plus an optional
+The date is raw ISO in the file, rendered as Jul 08, 2026 on the
+list and the post meta row. The body is everything after the second
+frontmatter fence. Don't put an h1 in the body: the title from
+frontmatter is the page heading, and a leading h1 (plus an optional
 bold standfirst line) is stripped at build time.
 
 Everything below is per-post-body markdown. Bodies are prerendered
-at build time by `.scripts/prerender.js` (marked + highlight.js),
-so what you write is what ships in `dist/blog/<slug>/index.html`.
-`main/assets/js/post.js` only adds runtime chrome on top:
-copy buttons, callouts, image upgrades. No client-side markdown
-parsing, no lazy-loaded libs.
+at build time by **prerender.js** (marked + highlight.js), so what
+you write is what ships in `dist/blog/<slug>/index.html`.
+**post.js** only adds runtime chrome on top: copy buttons, callouts,
+image upgrades. No client-side markdown parsing, no lazy-loaded
+libs.
 
 ## Code blocks
 
 Fenced blocks get highlighted at build time. Unknown languages
-stay plain (e.g. ` ```tree `), and so do these two on purpose:
+stay plain, and so do these two on purpose:
 
     ```plaintext
     no highlighting here
@@ -36,23 +36,23 @@ stay plain (e.g. ` ```tree `), and so do these two on purpose:
     no highlighting here either
     ```
 
-At runtime each `pre` gets a toolbar: language label on the left,
-copy button on the right (copies the raw code text, flips to a
-check for 1.5s). `plaintext` / `nohighlight` blocks get the
+At runtime each code block gets a toolbar: language label on the
+left, copy button on the right (copies the raw code text, flips to a
+check for 1.5s). The **plaintext** and **nohighlight** blocks get the
 toolbar with an empty label.
 
 ## Links
 
-Text links are wrapped in `.link-text` at build time so only the
-text underlines on hover:
+Text links get a link-text wrapper at build time so only the text
+underlines on hover:
 
 ```md
 [example](https://example.com)
 ```
 
-- External (`http(s)://`) links get `target="_blank"` +
-  `rel="noopener noreferrer"`.
-- Links wrapping an image stay unwrapped (no underline on images).
+- External links open in a new tab with noopener and noreferrer.
+- Links wrapping an image stay unwrapped, so images do not get an
+  underline.
 - Old hash-router links are rewritten: `/#blog?p=slug` becomes
   `/blog/slug/`.
 
@@ -61,13 +61,13 @@ stay plain rows with no extra link glyphs.
 
 ## Post page Chrome
 
-The article HTML ships prerendered, including highlighting and
-link chrome. At runtime `post.js` only runs three upgrades on
-`#post-content` (and only when `data-prerendered` is set):
+The article HTML ships prerendered, including highlighting and link
+chrome. At runtime **post.js** only runs three upgrades on the post
+content, and only when it is marked as prerendered:
 
-1. `addCopyButtons()` - the code toolbar described above.
-2. `upgradeCallouts()` - `> [!NOTE]` blockquotes.
-3. `upgradeImages()` - image flags + click-through.
+1. **addCopyButtons** adds the code toolbar described above.
+2. **upgradeCallouts** upgrades note blockquotes.
+3. **upgradeImages** adds image flags and click-through.
 
 ## Callouts
 
@@ -79,7 +79,7 @@ link chrome. At runtime `post.js` only runs three upgrades on
 - The marker is case-insensitive, must be the first thing in the
   blockquote's first paragraph, and is removed from the output.
 - An empty first paragraph after removal is dropped.
-- Plain `>` quotes without the marker are untouched.
+- Plain blockquotes without the marker are untouched.
 
 ## Images
 
@@ -90,16 +90,16 @@ position come from pipe flags in the alt text:
 ![a cat | small | right](cat.jpg)
 ```
 
-- Sizes: `small` (200px), `medium` (380px), `large` (560px),
-  `full` (100%). Default is natural size, max 500px tall.
-- Positions: `left` / `right` (float, max 45% wide),
-  `center` (shrink-wrapped, centered). Floats collapse to full
-  width under 600px. `h2`–`h4` and `hr` clear floats.
-- Flag order doesn't matter, unknown flags are ignored, the alt
-  text keeps only the part before the first `|`.
-- Flagged images get a `figure.img-wrap` wrapper; unflagged ones
-  just get the link. A wrapping `<p>` with no other children is
-  unwrapped.
+- Sizes: small (200px), medium (380px), large (560px), full (100%).
+  Default is natural size, max 500px tall.
+- Positions: left and right float at max 45% wide; center is
+  shrink-wrapped and centered. Floats collapse to full width under
+  600px. h2 to h4 headings and horizontal rules clear floats.
+- Flag order doesn't matter, unknown flags are ignored, and the alt
+  text keeps only the part before the first pipe.
+- Flagged images get a figure with the img-wrap class; unflagged
+  ones just get the link. A wrapping paragraph with no other
+  children is unwrapped.
 
 ## Tables
 
@@ -112,9 +112,9 @@ narrow screens:
 | demo | test |
 ```
 
-There is no ascii-table variant. The old `.table-ascii` CSS is
-gone - plain ` ``` ` blocks stay as code, they are never
-restyled into tables.
+There is no ascii-table variant. The old table-ascii CSS is gone.
+Plain fenced blocks stay as code, they are never restyled into
+tables.
 
 ## Details / summary
 
@@ -129,24 +129,26 @@ Raw HTML passthrough, styled as collapsibles:
 
 ## Lists
 
-- `ul` markers are accent-colored, `ol` markers are muted.
-- Nesting works (`li > ul` gets tighter spacing).
-- Definition lists (`dl` / `dt` / `dd`) are styled too.
+- Unordered list markers are accent-colored; ordered list markers
+  are muted.
+- Nesting works: a list inside a list gets tighter spacing.
+- Definition lists are styled too.
 
 ## Inline code
 
-Single backticks render as chips (tinted bg, bordered, no
-ligatures). Heading code is scaled to `0.85em` so it doesn't
-blow up the heading size.
+Single backticks render as chips (tinted background, border, no
+ligatures). Heading code is scaled to 0.85em so it does not blow up
+the heading size.
 
 ## Reading time
 
-Each post meta row shows `· N min read`, computed at build time:
+Each post meta row shows a dot followed by the reading time, for
+example, · 4 min read. It is computed at build time:
 
 ```
 max(1, ceil(words / 220 + codeBlocks * 0.3))
 ```
 
 Code fences are excluded from the word count before dividing.
-There is no client-side recount - the number is baked into the
+There is no client-side recount. The number is baked into the
 prerendered HTML.

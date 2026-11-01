@@ -42,14 +42,15 @@ A green build looks like this:
 ✨ Total site size: 210.9 kB
 ```
 
-If anything is off — a post missing frontmatter, a bad date, a slug
-file missing a field — the build fails before touching `dist/` and
-tells you the file and the field. See "keep the build green" in
-[README.md](../README.md).
+If anything is off, such as a post missing frontmatter, a bad date,
+or a slug file missing a field, the build fails before touching the
+dist directory and tells you the file and the field. See "keep the
+build green" in [README.md](../README.md).
 
 ## Serve
 
-Open `dist/index.html` directly, or serve `dist/` statically:
+Open the generated index.html directly, or serve the dist directory
+statically:
 
 ```
 npx serve dist
@@ -57,18 +58,14 @@ npx serve dist
 
 ## Deploy
 
-`dist/` is the whole site. It works on any static host, as long as
-the host serves directories as clean URLs (`/blog/<slug>/` from
-`dist/blog/<slug>/index.html`):
-
-- **Cloudflare Pages:** run `wrangler pages deploy . --branch=<your-production-branch>`
-  from inside `dist/`
-  (`pages deploy` on its own only ever makes a *preview* deployment -
-  production is whatever the latest deploy on your production branch
-  is, so name it explicitly). `_headers` in `dist/` is picked up
-  automatically for cache rules.
-- **anything else:** upload `dist/` to Netlify, Vercel, GitHub Pages,
-  nginx, an S3 bucket. No server code, no redirect rules needed.
+The dist directory is the whole site. Deploy it to any static host
+of your choice: [Vercel](https://vercel.com/),
+[Netlify](https://www.netlify.com/), [GitHub Pages](https://pages.github.com/),
+[Cloudflare Pages](https://pages.cloudflare.com/), nginx, an S3
+bucket, or anything similar. The host only needs to serve directories
+as clean URLs, so `/blog/<slug>/` resolves to
+`dist/blog/<slug>/index.html`. No server code or redirect rules are
+needed.
 
 What gets served per route is in [README.md](../README.md#deploying).
 
@@ -76,24 +73,23 @@ What gets served per route is in [README.md](../README.md#deploying).
 
 Everything personal lives in two places:
 
-- `posts/*.md` - one file per post, filename is the slug.
-  Frontmatter holds `title:` and an ISO `date:`.
-- `main/slugs/` - five plain INI files: `meta/projects`,
-  `meta/work`, `profile/about`, `profile/skills`,
-  `profile/socials`. About holds your name, sub, and bio;
-  socials holds links with inline svgs.
+- Markdown files in posts, one per post. The filename is the slug,
+  and frontmatter holds **title** and an ISO **date**.
+- Five plain INI files under main/slugs: projects, work, about,
+  skills, and socials. About holds your name, sub, and bio; socials
+  holds links with inline SVGs.
 
 Swap the placeholder (John Doe) content for your own, rebuild, and
-the whole site - home, lists, prerendered posts - follows. What
-markdown posts support is in [markdown.md](markdown.md), sitewide
-behavior in [features.md](features.md).
+the whole site, from home and lists to prerendered posts, follows.
+What markdown posts support is in [markdown.md](markdown.md);
+sitewide behavior in [features.md](features.md).
 
 ## Site config
 
-What gets built is driven by `config.json` - bootloader screen,
+What gets built is driven by the config file: bootloader screen,
 first-visit theme, site name, page subtitles, and which pages ship
 at all. The full key reference lives in [config.md](config.md).
 
-One rule of thumb: fill in `main/slugs/` first, and only then flip
-a page to `true` in `config.json`. A page with no data behind it
-builds fine but renders empty lists - data first, switch second.
+One rule of thumb: fill in the slug files first, then set a page to
+true in the config. A page with no data behind it builds fine but
+renders empty lists. Data first, switch second.
