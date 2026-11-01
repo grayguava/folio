@@ -4,7 +4,9 @@
 
 // orchestrator (theme, routing)
 
-(function() {
+export function startApp(pageInits) {
+
+const BLOG_ENABLED = typeof __BLOG__ !== 'undefined' ? __BLOG__ : true;
 
 // safe storage wrapper
 
@@ -43,10 +45,8 @@ window.toggleTheme = function() {
 };
 
 
-// pages enabled at build time (window.SITE is inlined by the build;
-// all-on fallback when opening source files directly)
-var SITE_PAGES = (window.SITE && window.SITE.pages) || ['blog', 'projects', 'skills', 'work'];
-var PAGE_KEYS = { blog: 'b', projects: 'p', skills: 's', work: 'w' };
+// pages enabled at build time (window.SITE is inlined by the build)
+var SITE_PAGES = (window.SITE && window.SITE.pages) || [];
 
 function _sectionKey(pathname) {
   if (!SITE_PAGES.length) return 'home';
@@ -67,19 +67,19 @@ function route() {
 
   // on a prerendered post page, leave the inlined HTML alone but still
   // run the client-side chrome upgrades (copy buttons, callouts, images)
-  if (window.__prerenderedPost) {
-    if (window.pageInits && window.pageInits.post) window.pageInits.post({});
+  if (BLOG_ENABLED && window.__prerenderedPost) {
+    if (pageInits.post) pageInits.post({});
     return;
   }
 
   showPage(pageKey);
   window.scrollTo(0, 0);
 
-  if (window.pageInits && window.pageInits[pageKey]) {
-    window.pageInits[pageKey]({});
+  if (pageInits[pageKey]) {
+    pageInits[pageKey]({});
   }
 
-  _observeBlogRows();
+  if (BLOG_ENABLED) _observeBlogRows();
 }
 
 
@@ -89,7 +89,8 @@ document.addEventListener('keydown', function(e) {
 
   var map = { h: '/' };
   SITE_PAGES.forEach(function(p) {
-    if (PAGE_KEYS[p]) map[PAGE_KEYS[p]] = '/' + p + '/';
+    var key = p.charAt(0);
+    if (key) map[key] = '/' + p + '/';
   });
 
   var target = map[e.key];
@@ -111,11 +112,14 @@ function _extractWrap(html) {
   var doc = new DOMParser().parseFromString(html, 'text/html');
   var w = doc.querySelector('.wrap');
   var title = doc.querySelector('title');
-  return {
+  var page = {
     html: w ? w.innerHTML : '',
     title: title ? title.textContent : document.title,
-    prerendered: doc.querySelector('[data-prerendered]') !== null,
   };
+  if (BLOG_ENABLED) {
+    page.prerendered = doc.querySelector('[data-prerendered]') !== null;
+  }
+  return page;
 }
 
 function _fetchAndCache(url, low) {
@@ -144,27 +148,51 @@ function _prefetchPages() {
   });
 }
 
-// touch devices have no hover to read intent from, so each blog row warms
-// once it scrolls into view (150px early) — anything tappable is already
-// fetched, and the data spent tracks what was actually browsed
-var _blogObserver = null;
+var _observeBlogRows = null;
+var _warmPost = null;
 
-function _observeBlogRows() {
-  if (!('IntersectionObserver' in window)) return;
-  if (window.location.pathname !== '/blog/') return;
-  if (!window.matchMedia('(hover: none)').matches) return;
-  var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (navigator.onLine === false || (c && c.saveData)) return;
-  if (_blogObserver) _blogObserver.disconnect();
-  _blogObserver = new IntersectionObserver(function(entries) {
-    entries.forEach(function(en) {
-      if (!en.isIntersecting) return;
-      _blogObserver.unobserve(en.target);
-      _warmPost(en.target);
+if (BLOG_ENABLED) {
+  // touch devices have no hover to read intent from, so each blog row warms
+  // once it scrolls into view (150px early) — anything tappable is already
+  // fetched, and the data spent tracks what was actually browsed
+  var _blogObserver = null;
+
+  _observeBlogRows = function() {
+    if (!('IntersectionObserver' in window)) return;
+    if (window.location.pathname !== '/blog/') return;
+    if (!window.matchMedia('(hover: none)').matches) return;
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (navigator.onLine === false || (c && c.saveData)) return;
+    if (_blogObserver) _blogObserver.disconnect();
+    _blogObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) {
+        if (!en.isIntersecting) return;
+        _blogObserver.unobserve(en.target);
+        _warmPost(en.target);
+      });
+    }, { rootMargin: '150px 0px' });
+    document.querySelectorAll('#blog-list a.log-row').forEach(function(a) {
+      _blogObserver.observe(a);
     });
-  }, { rootMargin: '150px 0px' });
-  document.querySelectorAll('#blog-list a.log-row').forEach(function(a) {
-    _blogObserver.observe(a);
+  };
+
+  // warm a post as soon as intent shows on its blog row — pointer (hover on
+  // desktop, first touch on phones) or keyboard focus — into the same soft
+  // page cache the click reads, so the swap needs no fresh fetch
+  _warmPost = function(a) {
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) !== '/' || _pageCache[href] || _pending[href]) return;
+    _fetchAndCache(href, true).catch(function() {});
+  };
+
+  document.addEventListener('pointerover', function(e) {
+    var a = e.target.closest ? e.target.closest('a.log-row') : null;
+    if (a) _warmPost(a);
+  });
+
+  document.addEventListener('focusin', function(e) {
+    var a = e.target.closest ? e.target.closest('a.log-row') : null;
+    if (a) _warmPost(a);
   });
 }
 
@@ -188,17 +216,19 @@ function _navigateTo(url, push) {
     var wrap = document.querySelector('.wrap');
     if (wrap) wrap.innerHTML = page.html;
     document.title = page.title;
-    window.__prerenderedPost = page.prerendered;
+    if (BLOG_ENABLED) window.__prerenderedPost = page.prerendered;
     if (push !== false) history.pushState(null, '', pathname);
     var key = _sectionKey(pathname);
-    if (window.pageInits && window.pageInits[key] && !page.prerendered) {
-      window.pageInits[key]({});
+    if (pageInits[key] && (!BLOG_ENABLED || !page.prerendered)) {
+      pageInits[key]({});
     }
-    var postEl = document.getElementById('post-content');
-    if (postEl && postEl.getAttribute('data-prerendered') && window.pageInits && window.pageInits.post) {
-      window.pageInits.post({});
+    if (BLOG_ENABLED) {
+      var postEl = document.getElementById('post-content');
+      if (postEl && postEl.getAttribute('data-prerendered') && pageInits.post) {
+        pageInits.post({});
+      }
     }
-    _observeBlogRows();
+    if (BLOG_ENABLED) _observeBlogRows();
     window.scrollTo(0, 0);
   }).catch(function() {
     window.location.href = pathname;
@@ -216,25 +246,6 @@ document.addEventListener('click', function(e) {
   _navigateTo(href, true);
 });
 
-// warm a post as soon as intent shows on its blog row — pointer (hover on
-// desktop, first touch on phones) or keyboard focus — into the same soft
-// page cache the click reads, so the swap needs no fresh fetch
-function _warmPost(a) {
-  var href = a.getAttribute('href');
-  if (!href || href.charAt(0) !== '/' || _pageCache[href] || _pending[href]) return;
-  _fetchAndCache(href, true).catch(function() {});
-}
-
-document.addEventListener('pointerover', function(e) {
-  var a = e.target.closest ? e.target.closest('a.log-row') : null;
-  if (a) _warmPost(a);
-});
-
-document.addEventListener('focusin', function(e) {
-  var a = e.target.closest ? e.target.closest('a.log-row') : null;
-  if (a) _warmPost(a);
-});
-
 window.addEventListener('popstate', function() {
   _navigateTo(window.location.pathname, false);
 });
@@ -245,4 +256,4 @@ _schedulePrefetch();
 // slug data is inlined in the html — no async load to wait for
 Promise.resolve().then(route);
 
-})();
+}

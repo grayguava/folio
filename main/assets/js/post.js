@@ -1,44 +1,6 @@
-/* posts.js
+/* post.js
    SPDX-License-Identifier: GPL-3.0-only
    Copyright (C) 2026 grayguava */
-
-// one escaping convention for every HTML string built in the browser —
-// text and double-quoted attribute values alike (slugs.js has the twin)
-function escHtml(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-
-function logRowHTML(p) {
-  var iso = p.iso || '';
-  return '<li><a class="log-row" href="/blog/' + escHtml(p.slug) + '/">' +
-    '<time class="log-date" datetime="' + escHtml(iso) + '">' + escHtml(iso) + '</time>' +
-    '<span class="log-title">' + escHtml(p.title) + '</span>' +
-  '</a></li>';
-}
-
-
-var LOG_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june',
-  'july', 'august', 'september', 'october', 'november', 'december'];
-
-
-function logHTML(posts, limit) {
-  var list = limit > 0 ? posts.slice(0, limit) : posts;
-  var html = '<ul class="log">';
-  var group = '';
-  list.forEach(function(p) {
-    var iso = p.iso || '';
-    var g = iso.slice(0, 7);
-    var label = LOG_MONTHS[+iso.slice(5, 7) - 1];
-    if (label && g !== group) {
-      group = g;
-      html += '<li class="log-group">' + label + '</li>';
-    }
-    html += logRowHTML(p);
-  });
-  return html + '</ul>';
-}
-
 
 var COPY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
 var CHECK_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -185,7 +147,7 @@ function upgradeImages() {
 // Every post is prerendered into dist/blog/<slug>/index.html at build time,
 // so the article HTML (including syntax highlighting and link chrome) is
 // already in the page — only the interactive bits are added here.
-function initPost() {
+export function initPost() {
   var content = document.getElementById('post-content');
   if (!content || !content.getAttribute('data-prerendered')) return;
 

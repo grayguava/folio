@@ -1,0 +1,103 @@
+/* core.css
+   SPDX-License-Identifier: GPL-3.0-only
+   Copyright (C) 2026 grayguava */
+
+/* fonts */
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/assets/fonts/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/assets/fonts/GeistMono-Italic-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* layout */
+.wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 3rem;
+}
+
+/* cursor */
+.type-cursor { color: var(--accent); animation: blink 1s step-end infinite; }
+
+.sub { color: var(--fg); font-size: max(12.96px, min(16.2px, 3.27935vw)); }
+
+/* subpages: subtitle under the breadcrumb */
+h1.crumbs + .sub {
+  color: var(--muted);
+  padding-bottom: 1.5rem;
+  margin-bottom: 2.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* filesystem-style breadcrumbs */
+h1 { font-weight: 700; color: var(--white); line-height: 1.2; }
+
+.crumbs {
+  font-style: italic;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+h1.crumbs {
+  font-size: 1.176rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 2rem;
+}
+
+nav.crumbs {
+  font-size: max(12.96px, min(16.2px, 3.27935vw));
+  margin-bottom: 2.25rem;
+}
+
+.crumbs a { color: var(--muted); transition: color 0.15s; }
+[data-theme="light"] .crumbs,
+[data-theme="light"] .crumbs a { color: var(--dim); }
+.crumbs a:hover { color: var(--accent); }
+.crumb-current { color: var(--white); }
+.crumb-arrow { color: var(--dim); }
+
+/* utilities */
+kbd {
+  background: var(--hover-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: max(9.04px, min(11.3px, 2.28745vw));
+  color: var(--muted);
+  font-family: var(--font);
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* hint */
+.hint {
+  color: var(--dim);
+  font-size: max(9.92px, min(12.4px, 2.51012vw));
+  margin-top: 4.5rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--border);
+}
+
+/* responsive */
+@media (max-width: 700px) {
+  html { font-size: max(10.4px, min(13px, 2.63158vw)); }
+  .wrap { padding: 1.5rem 1.5rem 3rem; }
+  .hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .type-cursor { animation: none; }
+}

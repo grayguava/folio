@@ -19,7 +19,7 @@ bold standfirst line) is stripped at build time.
 Everything below is per-post-body markdown. Bodies are prerendered
 at build time by `.scripts/prerender.js` (marked + highlight.js),
 so what you write is what ships in `dist/blog/<slug>/index.html`.
-`main/assets/js/posts.js` only adds runtime chrome on top:
+`main/assets/js/post.js` only adds runtime chrome on top:
 copy buttons, callouts, image upgrades. No client-side markdown
 parsing, no lazy-loaded libs.
 
@@ -56,13 +56,13 @@ text underlines on hover:
 - Old hash-router links are rewritten: `/#blog?p=slug` becomes
   `/blog/slug/`.
 
-Inline links never get an arrow. The `↗` you see on the blog and
-project lists belongs to those list items, not to links in prose.
+Inline links never get an arrow, and the blog and project lists
+stay plain rows with no extra link glyphs.
 
 ## Post page Chrome
 
 The article HTML ships prerendered, including highlighting and
-link chrome. At runtime `posts.js` only runs three upgrades on
+link chrome. At runtime `post.js` only runs three upgrades on
 `#post-content` (and only when `data-prerendered` is set):
 
 1. `addCopyButtons()` - the code toolbar described above.

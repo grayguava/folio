@@ -43,9 +43,8 @@ main/                  source of the site
   index.html           shell with all page sections
   404.html             plain 404, also bundled
   _headers             cache headers, copied to dist/
-  favicon.ico
-  assets/css/          theme, base, markdown, hljs
-  assets/js/           posts, pages, app (no runtime data loader)
+  assets/css/          theme, core, page styles, markdown, hljs
+  assets/js/           router, page modules, post chrome
   assets/fonts/
   assets/vendor/       marked + highlight.js, build-time only
   slugs/               5 INI files (see below)
@@ -88,8 +87,8 @@ To run your own copy, follow [docs/getting-started.md](docs/getting-started.md)
    Emits `dist/blog/<slug>/index.html` per post (highlighted code,
    `.link-text` wrapping, external links get `target="_blank"`)
    plus static shells for `/blog/`, `/projects/`, `/skills/`, `/work/`.
-5. Strip the unbundled sources from `dist/` (the 4 CSS + 3 JS
-   files). Anything else dropped in those dirs stays.
+5. Strip the unbundled CSS/JS sources from `dist/`. Anything else
+   dropped in those dirs stays.
 
 Runtime deps: none. `marked` + `highlight.js` are vendored under
 `main/assets/vendor/` for the build only - never shipped in `dist/`

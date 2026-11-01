@@ -13,10 +13,10 @@
 //
 // meta/posts comes from post frontmatter (frontmatter.js).
 //
-// build.js inlines buildData() into dist/index.html as a <script> that sets
-// window.POSTS / PROJECTS / SKILLS / WORK / PROFILE — no slug file is
-// emitted to dist/, nothing is fetched or parsed in the browser.
-// validate.js and prerender.js consume buildData() too.
+// build.js inlines only the enabled page data into dist/index.html as a
+// <script> that sets window.POSTS / PROJECTS / SKILLS / WORK / PROFILE — no
+// slug file is emitted to dist/, nothing is fetched or parsed in the browser.
+// validate.js reads all of it; prerender.js reads only enabled pages.
 
 const fs = require('fs');
 const path = require('path');
@@ -24,7 +24,7 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const main = path.join(root, 'main');
 
-// every hand-edited slug source — buildData() reads exactly these
+// every hand-edited slug source — buildData() reads these when their page is enabled
 const SLUG_FILES = {
   projects: 'slugs/meta/projects.ini',
   skills: 'slugs/profile/skills.ini',
@@ -61,32 +61,38 @@ function readIni(rel) {
 }
 
 // same shapes the runtime always consumed (POSTS/PROJECTS/SKILLS/WORK/PROFILE)
-function buildData() {
+// pages narrows the data to enabled features; omitted means all pages
+function buildData(pages) {
   const { discoverPosts } = require('./frontmatter.js');
   const { loadConfig } = require('./config.js');
   const siteName = loadConfig().site.name;
+  const enabled = pages || { blog: true, projects: true, skills: true, work: true };
 
-  const posts = discoverPosts().map((p) => ({ slug: p.slug, title: p.title, date: p.dateDisplay, iso: p.date }));
+  const posts = enabled.blog
+    ? discoverPosts().map((p) => ({ slug: p.slug, title: p.title, date: p.dateDisplay, iso: p.date }))
+    : [];
 
-  const projects = readIni(SLUG_FILES.projects).sections.map((s) => ({
+  const projects = enabled.projects ? readIni(SLUG_FILES.projects).sections.map((s) => ({
     title: s.section,
     role: s.kv.role || '',
     description: s.kv.description || '',
     href: s.kv.href || '',
     tags: s.kv.tags ? s.kv.tags.split('|').map((x) => x.trim()) : [],
-  }));
+  })) : [];
 
   const skills = [];
-  readIni(SLUG_FILES.skills).sections.forEach((s) => {
-    for (const k in s.kv) skills.push({ name: k, category: s.section, href: s.kv[k] });
-    s.items.forEach((i) => skills.push({ name: i, category: s.section }));
-  });
+  if (enabled.skills) {
+    readIni(SLUG_FILES.skills).sections.forEach((s) => {
+      for (const k in s.kv) skills.push({ name: k, category: s.section, href: s.kv[k] });
+      s.items.forEach((i) => skills.push({ name: i, category: s.section }));
+    });
+  }
 
-  const work = readIni(SLUG_FILES.work).sections.map((s) => ({
+  const work = enabled.work ? readIni(SLUG_FILES.work).sections.map((s) => ({
     title: s.section,
     role: s.kv.role || '',
     description: s.kv.description || '',
-  }));
+  })) : [];
 
   const about = readIni(SLUG_FILES.about).kv;
   const socials = readIni(SLUG_FILES.socials).sections.map((s) => ({
@@ -115,15 +121,16 @@ function js(v) {
   return JSON.stringify(v).replace(/<\//g, '<\\/');
 }
 
-function inlineScript() {
-  const d = buildData();
-  return '<script id="slug-data">' +
-    'window.POSTS=' + js(d.posts) + ';' +
-    'window.PROJECTS=' + js(d.projects) + ';' +
-    'window.SKILLS=' + js(d.skills) + ';' +
-    'window.WORK=' + js(d.work) + ';' +
-    'window.PROFILE=' + js(d.profile) + ';' +
-    '</script>';
+function inlineScript(pages) {
+  const d = buildData(pages);
+  const enabled = pages || { blog: true, projects: true, skills: true, work: true };
+  let out = '<script id="slug-data">';
+  if (enabled.blog) out += 'window.POSTS=' + js(d.posts) + ';';
+  if (enabled.projects) out += 'window.PROJECTS=' + js(d.projects) + ';';
+  if (enabled.skills) out += 'window.SKILLS=' + js(d.skills) + ';';
+  if (enabled.work) out += 'window.WORK=' + js(d.work) + ';';
+  out += 'window.PROFILE=' + js(d.profile) + ';';
+  return out + '</script>';
 }
 
 // one escaping convention for every HTML string built at build time or in

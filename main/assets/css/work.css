@@ -1,0 +1,6 @@
+/* work.css
+   SPDX-License-Identifier: GPL-3.0-only
+   Copyright (C) 2026 grayguava */
+
+/* work entries run 25% airier than projects */
+#page-work .rows { gap: 3.125rem; }

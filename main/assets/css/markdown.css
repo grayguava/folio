@@ -21,6 +21,8 @@ article h1 {
   margin-bottom: 0.5rem;
   letter-spacing: -0.02em;
   line-height: 1.2;
+  border-top: 1px solid var(--border);
+  padding-top: 1.75rem;
 }
 
 article h2 {

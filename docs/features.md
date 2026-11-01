@@ -84,10 +84,10 @@ from `posts/*.md` frontmatter (see [markdown.md](markdown.md)).
 
 ## Chrome upgrades
 
-On post pages only, `posts.js` runs on top of the prerendered
-HTML: copy-button toolbars, callouts, image flags. Lists, item
-arrows (`↗`) and reading-time chips are all emitted at build
-time, not assembled in the browser.
+On post pages only, `post.js` runs on top of the prerendered
+HTML: copy-button toolbars, callouts, image flags. The article
+body, blog list, and project rows are all emitted at build time,
+not assembled in the browser.
 
 ## Styling
 

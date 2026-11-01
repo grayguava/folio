@@ -6,13 +6,14 @@ const esbuild = require('esbuild');
 const fs = require('fs');
 const path = require('path');
 
+const { writeFileSync } = require('./fs-safe');
+
 const root = path.resolve(__dirname, '..');
 const main = path.join(root, 'main');
 const dist = path.join(root, 'dist');
 
-const { sectionEnd } = require('./slugs.js');
-
-const KEY_LETTERS = { blog: 'b', projects: 'p', skills: 's', work: 'w' };
+const { sectionEnd, inlineScript, SLUG_FILES, buildData } = require('./slugs.js');
+const { loadConfig } = require('./config.js');
 
 const EXCLUDE = new Set(['.wrangler', 'node_modules', 'temp', '.gitignore', 'dist', 'wrangler.toml', 'vendor']);
 
@@ -40,11 +41,52 @@ function concat(files) {
   return files.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 }
 
+// generate an entry that imports only the page modules enabled in config
+function buildEntry(site) {
+  const imports = ["import { initHome } from './home.js';"];
+  const inits = ['home: initHome'];
+
+  const modules = {
+    blog: { name: 'initBlog', from: './blog.js' },
+    projects: { name: 'initProjects', from: './projects.js' },
+    skills: { name: 'initSkills', from: './skills.js' },
+    work: { name: 'initWork', from: './work.js' },
+  };
+
+  for (const p of site.enabled) {
+    const mod = modules[p];
+    if (!mod) continue;
+    imports.push("import { " + mod.name + " } from '" + mod.from + "';");
+    inits.push(p + ': ' + mod.name);
+  }
+
+  if (site.pages.blog) {
+    imports.push("import { initPost } from './post.js';");
+    inits.push('post: initPost');
+  }
+
+  imports.push("import { startApp } from './app.js';");
+  return imports.join('\n') + '\n\nstartApp({ ' + inits.join(', ') + ' });\n';
+}
+
+// only ship CSS for features that exist in this build
+function buildCss(site) {
+  const files = ['theme.css', 'core.css'];
+  const blog = site.pages.blog;
+  if (site.bootloader.loaderEnable) files.push('boot.css');
+  files.push('home.css');
+  if (blog) files.push('blog.css');
+  if (site.pages.projects || site.pages.work) files.push('rows.css');
+  if (site.pages.work) files.push('work.css');
+  if (site.pages.skills) files.push('skills.css');
+  if (blog) files.push('post.css', 'markdown.css', 'hljs.css');
+  return files.map((f) => path.join(main, 'assets/css', f));
+}
+
 // drop disabled pages from the shell: page section, regenerated hints;
 // bootloader block per config. runs on dist/index.html after
 // rewriteHtml, before prerender (shells inherit the result)
 function applySiteConfig() {
-  const { loadConfig } = require('./config.js');
   const site = loadConfig();
   const file = path.join(dist, 'index.html');
   let html = fs.readFileSync(file, 'utf8');
@@ -53,9 +95,10 @@ function applySiteConfig() {
     if (site.pages[p]) continue;
     html = dropSection(html, 'page-' + p);
   }
+  if (!site.pages.blog) html = dropSection(html, 'page-post');
 
   // hints list only the keys that actually work
-  const letters = ['h'].concat(site.enabled.map((p) => KEY_LETTERS[p]));
+  const letters = ['h'].concat(site.enabled.map((p) => p.charAt(0)));
   const hint = '<p class="hint">press ' + letters.map((l) => '<kbd>' + l + '</kbd>').join(' ') + ' to navigate · <kbd>t</kbd> theme</p>';
   html = html.replace(/<p class="hint">[\s\S]*?<\/p>/g, hint);
 
@@ -78,27 +121,32 @@ function applySiteConfig() {
   html = html.replace("/*__THEME_DEFAULT__*/'dark'", "'" + site.theme.defaultTheme + "'");
   html = html.replace('/*__SITE_NAME__*/Site Name', site.site.name);
 
-  fs.writeFileSync(file, html);
+  writeFileSync(file, html);
 
   const notFound = path.join(dist, '404.html');
   if (fs.existsSync(notFound)) {
     let nf = fs.readFileSync(notFound, 'utf8');
     nf = nf.replace("/*__THEME_DEFAULT__*/'dark'", "'" + site.theme.defaultTheme + "'");
     nf = nf.replace('/*__SITE_NAME__*/Site Name', site.site.name);
-    fs.writeFileSync(notFound, nf);
+    writeFileSync(notFound, nf);
   }
 }
 
 // runtime page list for app.js — read before the bundle runs
 function injectSiteConfig() {
-  const { loadConfig } = require('./config.js');
   const site = loadConfig();
-  const script = '<script id="site-config">window.SITE=' + JSON.stringify({ pages: site.enabled, theme: site.theme.defaultTheme, name: site.site.name }) + ';</script>';
+  const data = buildData(site.pages);
+  const counts = {};
+  if (site.pages.blog) counts.blog = data.posts.length;
+  if (site.pages.projects) counts.projects = data.projects.length;
+  if (site.pages.skills) counts.skills = data.skills.length;
+  if (site.pages.work) counts.work = data.work.length;
+  const script = '<script id="site-config">window.SITE=' + JSON.stringify({ pages: site.enabled, counts, theme: site.theme.defaultTheme, name: site.site.name }) + ';</script>';
   const file = path.join(dist, 'index.html');
   let html = fs.readFileSync(file, 'utf8');
   const bundleTag = '<script src="/assets/guava.min.js"></script>';
   if (!html.includes(bundleTag)) throw new Error('injectSiteConfig: bundle tag not found in dist/index.html');
-  fs.writeFileSync(file, html.replace(bundleTag, script + '\n' + bundleTag));
+  writeFileSync(file, html.replace(bundleTag, script + '\n' + bundleTag));
 }
 
 // remove one page <section>...</section> by id
@@ -108,15 +156,14 @@ function dropSection(html, id) {
   return html.slice(0, m.index) + html.slice(sectionEnd(html, m.index + m[0].length));
 }
 
-function inlineSlugData() {
-  const { inlineScript, SLUG_FILES } = require('./slugs.js');
-  const script = inlineScript();
+function inlineSlugData(pages) {
+  const script = inlineScript(pages);
   const file = path.join(dist, 'index.html');
   let html = fs.readFileSync(file, 'utf8');
   const bundleTag = '<script src="/assets/guava.min.js"></script>';
   if (!html.includes(bundleTag)) throw new Error('inlineSlugData: bundle tag not found in dist/index.html');
   html = html.replace(bundleTag, script + '\n' + bundleTag);
-  fs.writeFileSync(file, html);
+  writeFileSync(file, html);
   fs.rmSync(path.join(dist, 'slugs'), { recursive: true, force: true });
   return { bytes: Buffer.byteLength(script), files: Object.keys(SLUG_FILES).length };
 }
@@ -149,15 +196,16 @@ async function build() {
   // data integrity gate first — fail before touching dist/
   require('./validate.js');
 
+  const site = loadConfig();
+
   console.log('\n> Minifying assets...');
   cleanDir(dist);
   copyDir(main, dist);
   fs.copyFileSync(path.join(root, 'THIRD_PARTY_NOTICES.md'), path.join(dist, 'third-party-notices.md'));
 
-  const cssFiles = ['theme.css', 'base.css', 'markdown.css', 'hljs.css']
-    .map((f) => path.join(main, 'assets/css', f));
-  const jsFiles = ['posts.js', 'pages.js', 'app.js']
-    .map((f) => path.join(main, 'assets/js', f));
+  const cssFiles = buildCss(site);
+  const jsDir = path.join(main, 'assets/js');
+  const jsFiles = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js')).map((f) => path.join(jsDir, f));
 
   const cssOut = path.join(dist, 'assets/guava.min.css');
   const jsOut = path.join(dist, 'assets/guava.min.js');
@@ -174,11 +222,20 @@ async function build() {
     bundle: false,
   });
   await esbuild.build({
-    stdin: { contents: concat(jsFiles), loader: 'js', resolveDir: path.join(main, 'assets/js') },
+    stdin: {
+      contents: buildEntry(site),
+      loader: 'js',
+      resolveDir: jsDir,
+      sourcefile: 'entry.js',
+    },
     outfile: jsOut,
     banner: { js: banner('guava.min.js') },
     minify: true,
-    bundle: false,
+    bundle: true,
+    format: 'iife',
+    define: {
+      __BLOG__: String(Boolean(site.pages.blog)),
+    },
   });
 
   rewriteHtml(path.join(dist, 'index.html'), '/');
@@ -187,7 +244,7 @@ async function build() {
   applySiteConfig();
   injectSiteConfig();
 
-  const slugOut = inlineSlugData();
+  const slugOut = inlineSlugData(site.pages);
   console.log(`✓ Slugs: ${slugOut.files} files inlined into index.html (${(slugOut.bytes / 1024).toFixed(1)} kB)`);
 
   const cssOld = cssFiles.reduce((n, f) => n + fs.statSync(f).size, 0);
@@ -197,17 +254,10 @@ async function build() {
 
   require('./prerender.js');
 
-  // remove only the bundled source files — leave any non-bundled asset
-  // (future fonts, extra css, etc.) intact in dist/
-  for (const f of ['theme.css', 'base.css', 'markdown.css', 'hljs.css']) {
-    fs.rmSync(path.join(dist, 'assets/css', f), { force: true });
-  }
-  for (const f of ['posts.js', 'pages.js', 'app.js']) {
-    fs.rmSync(path.join(dist, 'assets/js', f), { force: true });
-  }
-  // rmdir fails when a future file was dropped in — that file staying is the point
-  try { fs.rmdirSync(path.join(dist, 'assets/css')); } catch (_) {}
-  try { fs.rmdirSync(path.join(dist, 'assets/js')); } catch (_) {}
+  // all JS and CSS is bundled above; anything left in these dirs is source
+  // that would otherwise ship unused
+  rmrf(path.join(dist, 'assets/css'));
+  rmrf(path.join(dist, 'assets/js'));
 
   console.log('✨ Minify and build done!');
   console.log(`\n✨ Total site size: ${fmtSize(distSize())}`);
@@ -218,7 +268,7 @@ function rewriteHtml(file, prefix) {
   let html = fs.readFileSync(file, 'utf8');
   html = html.replace(/(?:\s*<link rel="stylesheet" href="[^"]+\.css" \/>)+/g,
     `\n  <link rel="stylesheet" href="${prefix}assets/guava.min.css" />`);
-  html = html.replace(/(?:\s*<script src="[^"]+\.js"><\/script>)+/g,
+  html = html.replace(/(?:\s*<script\b[^>]*\bsrc="[^"]+\.js"[^>]*><\/script>)+/g,
     `\n<script src="${prefix}assets/guava.min.js"></script>`);
 
   // hard assert: no unbundled asset references may survive a rewrite
@@ -227,7 +277,7 @@ function rewriteHtml(file, prefix) {
     process.exit(1);
   }
 
-  fs.writeFileSync(file, html);
+  writeFileSync(file, html);
 }
 
 build().catch((err) => {

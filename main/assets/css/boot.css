@@ -1,0 +1,41 @@
+/* boot.css
+   SPDX-License-Identifier: GPL-3.0-only
+   Copyright (C) 2026 grayguava */
+
+/* site loader */
+#site-loader {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+}
+
+#site-loader.loaded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot {
+  font-family: var(--font);
+  font-size: 6.16rem;
+  line-height: 1;
+  color: var(--fg);
+  margin: 0;
+  letter-spacing: -0.05em;
+}
+
+.boot .p {
+  color: var(--accent);
+}
+
+.boot .cursor {
+  animation: blink 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot .cursor { animation: none; }
+}

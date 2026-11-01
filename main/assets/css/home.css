@@ -1,0 +1,70 @@
+/* home.css
+   SPDX-License-Identifier: GPL-3.0-only
+   Copyright (C) 2026 grayguava */
+
+#page-home {
+  min-height: calc(100vh - 4.5rem);
+  min-height: calc(100dvh - 4.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.landing-name {
+  font-size: clamp(2.4rem, 9vw, 3.4rem);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--white);
+}
+
+/* landing: intro under the name */
+#page-home .sub { margin-top: 1.5rem; }
+
+.bio {
+  max-width: 60ch;
+  color: color-mix(in srgb, var(--muted) 90%, var(--bg));
+  font-size: max(12.08px, min(15.1px, 3.05668vw));
+  line-height: 1.85;
+  margin-top: 0.8rem;
+}
+
+/* home directories + socials + hint */
+.dirs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem 2.25rem;
+  margin-top: 3.25rem;
+  font-size: max(12.72px, min(15.9px, 3.21862vw));
+}
+
+.dirs a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.65ch;
+  color: var(--fg);
+  font-weight: 600;
+  transition: color 0.15s;
+}
+
+.dir-name { font-style: italic; }
+
+.dirs a:hover { color: var(--accent); }
+.dir-count { color: var(--dim); font-size: max(10.4px, min(13px, 2.63158vw)); font-weight: 400; }
+
+#page-home .socials { margin-top: 4.04rem; justify-content: center; }
+
+.socials { display: flex; flex-wrap: wrap; gap: 2rem; }
+.socials a { color: var(--muted); transition: color 0.15s; }
+.socials a:hover { color: var(--accent); }
+.socials a svg { display: block; width: 24px; height: 24px; }
+
+#page-home .hint { padding-top: 0; border-top: none; margin-top: 4.28rem; }
+
+@media (max-width: 700px) {
+  .dirs { gap: 0.45rem 1.6rem; }
+}

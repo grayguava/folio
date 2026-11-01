@@ -1,0 +1,33 @@
+/* skills.css
+   SPDX-License-Identifier: GPL-3.0-only
+   Copyright (C) 2026 grayguava */
+
+.skills { display: grid; gap: 1.875rem; }
+
+.skill-row {
+  display: grid;
+  grid-template-columns: 22ch 1fr;
+  gap: 0 1.5rem;
+  align-items: baseline;
+}
+
+.skill-cat { font-size: max(10.4px, min(13px, 2.63158vw)); font-weight: 400; color: var(--dim); }
+
+.skill-items {
+  color: var(--fg);
+  font-size: max(12.08px, min(15.1px, 3.05668vw));
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.skill-items a {
+  color: var(--fg);
+  border-bottom: 1px solid var(--border);
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.skill-items a:hover { color: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 700px) {
+  .skill-row { grid-template-columns: 1fr; gap: 0.3rem; }
+}

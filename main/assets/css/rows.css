@@ -1,0 +1,39 @@
+/* rows.css
+   SPDX-License-Identifier: GPL-3.0-only
+   Copyright (C) 2026 grayguava */
+
+/* item rows (projects / work) */
+.rows { display: grid; gap: 2.5rem; }
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 1.5rem;
+  align-items: baseline;
+  color: inherit;
+}
+
+.row[href] { cursor: pointer; }
+
+.row-name { color: var(--fg); font-size: max(12.96px, min(16.2px, 3.27935vw)); font-weight: 700; overflow-wrap: anywhere; transition: color 0.12s; }
+.row[href]:hover .row-name { color: var(--accent); }
+
+.row-meta {
+  color: var(--dim);
+  font-size: max(10.4px, min(13px, 2.63158vw));
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.row-desc {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: max(11.2px, min(14px, 2.83401vw));
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  .row { grid-template-columns: 1fr; gap: 0.3rem; }
+  .row-desc { grid-row: 2; }
+  .row-meta { grid-row: 3; text-align: left; }
+}

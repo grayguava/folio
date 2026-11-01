@@ -8,6 +8,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const { writeFileSync } = require('./fs-safe');
+
 const root = path.resolve(__dirname, '..');
 const main = path.join(root, 'main');
 const dist = path.join(root, 'dist');
@@ -22,11 +24,11 @@ const { discoverPosts } = require('./frontmatter.js');
 const posts = discoverPosts();
 
 // same object build.js inlines into index.html — the shells carry live lists
-const { projects, skills, work } = buildData();
+const { projects, skills, work } = buildData(site.pages);
 
 function applyTitle(file, title) {
   const html = fs.readFileSync(file, 'utf8');
-  fs.writeFileSync(file, html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + escHtml(title) + '</title>'));
+  writeFileSync(file, html.replace(/<title>[\s\S]*?<\/title>/, '<title>' + escHtml(title) + '</title>'));
 }
 
 // marked escapes code contents; hljs wants the raw text back
@@ -99,11 +101,15 @@ function prerenderPost(post) {
     .replace('<section id="page-post" class="page" style="display:none">', '<section id="page-post" class="page">')
     .replace('<article id="post-content"></article>', '<article id="post-content" data-prerendered="1">' + article + '</article>');
 
+  out = out.replace(
+    '<span class="crumb-current" aria-hidden="true">*</span>',
+    '<span class="crumb-current" aria-current="page">' + escHtml(post.slug) + '</span>'
+  );
   out = keepOnlySection(out, 'page-post');
 
   const dir = path.join(dist, 'blog', post.slug);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), out);
+  writeFileSync(path.join(dir, 'index.html'), out);
   applyTitle(path.join(dir, 'index.html'), post.title + ' · ' + site.site.name);
 }
 
@@ -111,7 +117,7 @@ if (site.pages.blog) {
   for (const p of posts) prerenderPost(p);
 }
 
-// twin renderers — pages.js builds the same markup in the browser, the
+// twin renderers — rows.js builds the same markup in the browser, the
 // shells above carry it as static HTML
 function rowHTML(p, showRole) {
   var meta = showRole ? (p.role || '') : ((p.tags || []).join(', '));
@@ -208,7 +214,7 @@ function emitPage(route, pageId, containerId, innerHTML, title) {
   out = keepOnlySection(out, pageId);
   const dir = path.join(dist, route);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), out);
+  writeFileSync(path.join(dir, 'index.html'), out);
   applyTitle(path.join(dir, 'index.html'), title);
 }
 

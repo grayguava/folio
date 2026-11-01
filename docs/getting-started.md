@@ -61,7 +61,8 @@ npx serve dist
 the host serves directories as clean URLs (`/blog/<slug>/` from
 `dist/blog/<slug>/index.html`):
 
-- **Cloudflare Pages:** `wrangler pages deploy dist --branch=<your-production-branch>`
+- **Cloudflare Pages:** run `wrangler pages deploy . --branch=<your-production-branch>`
+  from inside `dist/`
   (`pages deploy` on its own only ever makes a *preview* deployment -
   production is whatever the latest deploy on your production branch
   is, so name it explicitly). `_headers` in `dist/` is picked up

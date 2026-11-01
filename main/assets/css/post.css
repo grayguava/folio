@@ -1,0 +1,6 @@
+/* post.css
+   SPDX-License-Identifier: GPL-3.0-only
+   Copyright (C) 2026 grayguava */
+
+/* posts run wide — most of the screen, for code-heavy reading */
+html:has(#post-content[data-prerendered]) .wrap { max-width: max(70%, 780px); }

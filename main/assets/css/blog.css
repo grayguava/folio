@@ -1,0 +1,38 @@
+/* blog.css
+   SPDX-License-Identifier: GPL-3.0-only
+   Copyright (C) 2026 grayguava */
+
+/* the log (blog page) */
+.log { list-style: none; }
+
+.log-group {
+  margin: 1.75rem 0 0.5rem;
+  color: var(--dim);
+  font-size: max(10.4px, min(13px, 2.63158vw));
+}
+
+.log-group:first-child { margin-top: 0; }
+
+.log-row {
+  display: grid;
+  grid-template-columns: 10ch 1fr;
+  gap: 0 1.5rem;
+  align-items: baseline;
+  padding: 0.3rem 0;
+  color: inherit;
+  transition: transform 0.12s;
+}
+
+.log-date { color: var(--dim); font-size: max(10.4px, min(13px, 2.63158vw)); white-space: nowrap; }
+.log-title { color: var(--fg); font-size: max(12.08px, min(15.1px, 3.05668vw)); overflow-wrap: anywhere; transition: color 0.12s; }
+.log-row:hover { transform: scale(1.02); }
+.log-row:hover .log-title { color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .log-row:hover { transform: none; }
+}
+
+@media (max-width: 700px) {
+  .log-row { grid-template-columns: 1fr; }
+  .log-date { font-size: max(10px, min(12.5px, 2.53036vw)); }
+}

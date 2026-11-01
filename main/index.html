@@ -12,7 +12,14 @@
 
 
   <link rel="stylesheet" href="/assets/css/theme.css" />
-  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/core.css" />
+  <link rel="stylesheet" href="/assets/css/boot.css" />
+  <link rel="stylesheet" href="/assets/css/home.css" />
+  <link rel="stylesheet" href="/assets/css/blog.css" />
+  <link rel="stylesheet" href="/assets/css/rows.css" />
+  <link rel="stylesheet" href="/assets/css/work.css" />
+  <link rel="stylesheet" href="/assets/css/skills.css" />
+  <link rel="stylesheet" href="/assets/css/post.css" />
   <link rel="stylesheet" href="/assets/css/markdown.css" />
   <link rel="stylesheet" href="/assets/css/hljs.css" />
 </head>
@@ -66,8 +73,7 @@
 
 
     <section id="page-blog" class="page" style="display:none">
-      <a class="back" href="/"><span aria-hidden="true">←</span> home/</a>
-      <h1 class="path">blog/</h1>
+      <h1 class="crumbs"><span class="crumb-arrow" aria-hidden="true">←</span> <a href="/">home</a><span class="crumb-current" aria-current="page">/blog/</span></h1>
       <p class="sub" id="blog-sub"></p>
       <div id="blog-list"></div>
       <p class="hint">press <kbd>h</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>s</kbd> <kbd>w</kbd> to navigate · <kbd>t</kbd> theme</p>
@@ -75,14 +81,13 @@
 
 
     <section id="page-post" class="page" style="display:none">
-      <a class="back" href="/blog/"><span aria-hidden="true">←</span> blog/</a>
+      <nav class="crumbs" aria-label="Breadcrumb"><span class="crumb-arrow" aria-hidden="true">←</span> <a href="/">home</a>/<a href="/blog/">blog</a>/<span class="crumb-current" aria-hidden="true">*</span></nav>
       <article id="post-content"></article>
     </section>
 
 
     <section id="page-projects" class="page" style="display:none">
-      <a class="back" href="/"><span aria-hidden="true">←</span> home/</a>
-      <h1 class="path">projects/</h1>
+      <h1 class="crumbs"><span class="crumb-arrow" aria-hidden="true">←</span> <a href="/">home</a><span class="crumb-current" aria-current="page">/projects/</span></h1>
       <p class="sub" id="projects-sub"></p>
       <div id="projects-list"></div>
       <p class="hint">press <kbd>h</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>s</kbd> <kbd>w</kbd> to navigate · <kbd>t</kbd> theme</p>
@@ -90,8 +95,7 @@
 
 
     <section id="page-skills" class="page" style="display:none">
-      <a class="back" href="/"><span aria-hidden="true">←</span> home/</a>
-      <h1 class="path">skills/</h1>
+      <h1 class="crumbs"><span class="crumb-arrow" aria-hidden="true">←</span> <a href="/">home</a><span class="crumb-current" aria-current="page">/skills/</span></h1>
       <p class="sub" id="skills-sub"></p>
       <div id="skills-list"></div>
       <p class="hint">press <kbd>h</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>s</kbd> <kbd>w</kbd> to navigate · <kbd>t</kbd> theme</p>
@@ -99,8 +103,7 @@
 
 
     <section id="page-work" class="page" style="display:none">
-      <a class="back" href="/"><span aria-hidden="true">←</span> home/</a>
-      <h1 class="path">work/</h1>
+      <h1 class="crumbs"><span class="crumb-arrow" aria-hidden="true">←</span> <a href="/">home</a><span class="crumb-current" aria-current="page">/work/</span></h1>
       <p class="sub" id="work-sub"></p>
       <div id="work-list"></div>
       <p class="hint">press <kbd>h</kbd> <kbd>b</kbd> <kbd>p</kbd> <kbd>s</kbd> <kbd>w</kbd> to navigate · <kbd>t</kbd> theme</p>
@@ -108,9 +111,7 @@
   </div>
 
 
-<script src="/assets/js/posts.js"></script>
-<script src="/assets/js/pages.js"></script>
-<script src="/assets/js/app.js"></script>
+<script type="module" src="/assets/js/main.js"></script>
 
 
 </body>
