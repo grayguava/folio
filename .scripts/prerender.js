@@ -101,10 +101,6 @@ function prerenderPost(post) {
     .replace('<section id="page-post" class="page" style="display:none">', '<section id="page-post" class="page">')
     .replace('<article id="post-content"></article>', '<article id="post-content" data-prerendered="1">' + article + '</article>');
 
-  out = out.replace(
-    '<span class="crumb-current" aria-hidden="true">*</span>',
-    '<span class="crumb-current" aria-current="page">' + escHtml(post.slug) + '</span>'
-  );
   out = keepOnlySection(out, 'page-post');
 
   const dir = path.join(dist, 'blog', post.slug);

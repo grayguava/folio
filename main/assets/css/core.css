@@ -33,41 +33,35 @@
 
 .sub { color: var(--fg); font-size: max(12.96px, min(16.2px, 3.27935vw)); }
 
-/* subpages: subtitle under the breadcrumb */
-h1.crumbs + .sub {
+/* subpages: subtitle under the title */
+h1.page-title + .sub {
   color: var(--muted);
   padding-bottom: 1.5rem;
   margin-bottom: 2.25rem;
   border-bottom: 1px solid var(--border);
 }
 
-/* filesystem-style breadcrumbs */
 h1 { font-weight: 700; color: var(--white); line-height: 1.2; }
 
-.crumbs {
+.page-title {
   font-style: italic;
-  color: var(--muted);
-  line-height: 1.2;
-}
-
-h1.crumbs {
   font-size: 1.176rem;
   font-weight: 400;
   letter-spacing: -0.02em;
   margin-bottom: 2rem;
 }
 
-nav.crumbs {
+/* direct back */
+.back {
+  display: inline-block;
   font-size: max(12.96px, min(16.2px, 3.27935vw));
-  margin-bottom: 2.25rem;
+  line-height: 1.2;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+  transition: color 0.15s;
 }
-
-.crumbs a { color: var(--muted); transition: color 0.15s; }
-[data-theme="light"] .crumbs,
-[data-theme="light"] .crumbs a { color: var(--dim); }
-.crumbs a:hover { color: var(--accent); }
-.crumb-current { color: var(--white); }
-.crumb-arrow { color: var(--dim); }
+[data-theme="light"] .back { color: var(--dim); }
+.back:hover { color: var(--accent); }
 
 /* utilities */
 kbd {
